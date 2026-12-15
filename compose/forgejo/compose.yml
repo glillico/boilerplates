@@ -1,0 +1,47 @@
+services:
+  server:
+    image: codeberg.org/forgejo/forgejo:17.0.3
+    container_name: forgejo
+    environment:
+      - TZ="Europe/London"
+      - USER_UID=1000
+      - USER_GID=1000
+      - FORGEJO__server__SSH_PORT=2222
+      - FORGEJO__server__ROOT_URL=${MY_FORGEJO_URL}
+    restart: unless-stopped
+    volumes:
+      - data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # Comment out port 3000 if using a reverse proxy.
+      - '3000:3000'
+      - '222:22'
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    # Uncomment this if using a traefik reverse proxy.
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.docker.network=proxy
+    #   - traefik.http.services.forgejo_web.loadBalancer.server.port=3000
+    #   - traefik.http.routers.forgejo_http.service=forgejo_web
+    #   - traefik.http.routers.forgejo_http.rule=Host(`${MY_TRAEFIK_URL}`)
+    #   - traefik.http.routers.forgejo_http.entrypoints=web
+    #   - traefik.http.routers.forgejo_https.service=forgejo_web
+    #   - traefik.http.routers.forgejo_https.rule=Host(`${MY_TRAEFIK_URL}`)
+    #   - traefik.http.routers.forgejo_https.entrypoints=websecure
+    #   - traefik.http.routers.forgejo_https.tls=true
+      # - traefik.http.routers.forgejo_https.tls.certresolver=cloudflare
+
+volumes:
+  data:
+    driver: local
+
+# Uncomment this if using a reverse proxy.
+# networks:
+#   default:
+#     external: true
+#     name: proxy
